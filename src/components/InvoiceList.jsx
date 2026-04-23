@@ -38,9 +38,16 @@ export default function InvoiceList() {
         <div>
           <h1>Invoices</h1>
           <p className="page-header-sub">
-            {totalCount === 0
-              ? 'No invoices'
-              : `${filtered.length} invoice${filtered.length !== 1 ? 's' : ''}`}
+            {totalCount === 0 ? (
+              'No invoices'
+            ) : (
+              <>
+                <span className="hide-mobile">There are </span>
+                {filtered.length}
+                <span className="hide-mobile"> total</span>
+                {` invoice${filtered.length !== 1 ? 's' : ''}`}
+              </>
+            )}
           </p>
         </div>
 
@@ -53,7 +60,7 @@ export default function InvoiceList() {
               aria-expanded={filterOpen}
               aria-haspopup="listbox"
             >
-              <span>Filter{window.innerWidth >= 576 ? ' by status' : ''}</span>
+              <span>Filter<span className="hide-mobile"> by status</span></span>
               <svg className="chevron" width="11" height="7" viewBox="0 0 11 7" fill="none">
                 <path d="M1 1l4.228 4.228L9.456 1" stroke="#7C5DFA" strokeWidth="2"/>
               </svg>
@@ -98,7 +105,7 @@ export default function InvoiceList() {
                 <path d="M6.313 10.023V6.313h3.71V4.688h-3.71V.977H4.687v3.71H.977v1.625h3.71v3.71h1.626z" fill="currentColor"/>
               </svg>
             </span>
-            New{window.innerWidth >= 576 ? ' Invoice' : ''}
+            New<span className="hide-mobile"> Invoice</span>
           </button>
         </div>
       </header>

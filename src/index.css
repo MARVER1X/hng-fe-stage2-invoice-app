@@ -372,6 +372,9 @@ ul, ol {
 .filter-btn .chevron {
   transition: transform 0.2s;
 }
+.filter-btn:hover {
+  color: var(--primary);
+}
 .filter-btn.open .chevron {
   transform: rotate(180deg);
 }
@@ -1206,4 +1209,11 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Hide on mobile utility */
+@media (max-width: 767px) {
+  .hide-mobile {
+    display: none;
+  }
 }
