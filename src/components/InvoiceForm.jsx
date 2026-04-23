@@ -9,20 +9,6 @@ import {
   formatCurrency,
 } from '../utils/helpers.js'
 
-/**
- * InvoiceForm — Create or Edit an invoice.
- *
- * WHY ONE COMPONENT FOR BOTH CREATE AND EDIT?
- * The form structure is identical. We control behavior with the
- * `editMode` prop. This is called "controlled forms" — React
- * owns all form values via state, not the DOM.
- *
- * TRADE-OFF:
- * Pro: One component to maintain, no duplication.
- * Con: The component is larger and has two code paths.
- * For this app size, the tradeoff is worth it.
- */
-
 // Default empty invoice shape — single source of truth for form reset
 const emptyInvoice = {
   senderAddress: { street: '', city: '', postCode: '', country: '' },
@@ -32,7 +18,7 @@ const emptyInvoice = {
   createdAt:     new Date().toISOString().split('T')[0],
   paymentTerms:  30,
   description:   '',
-  items:         [{ name: '', quantity: 1, price: 0, total: 0 }],
+  items:         [{ name: '', quantity: '', price: '', total: 0 }],
 }
 
 export default function InvoiceForm({ invoice, editMode }) {
@@ -43,22 +29,43 @@ export default function InvoiceForm({ invoice, editMode }) {
   const [errors, setErrors] = useState({})
   const firstInputRef = useRef(null)
 
+  // Payment Terms Dropdown State
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const dropdownRef = useRef(null)
+
+  const paymentOptions = [
+    { value: 1, label: 'Net 1 Day' },
+    { value: 7, label: 'Net 7 Days' },
+    { value: 14, label: 'Net 14 Days' },
+    { value: 30, label: 'Net 30 Days' },
+  ]
+
   // Move focus to first input when form opens (accessibility)
   useEffect(() => {
     firstInputRef.current?.focus()
   }, [])
 
-  // Close form on ESC key
+  // Close form on ESC key and close dropdown on outside click
   useEffect(() => {
     function handleKey(e) {
       if (e.key === 'Escape') handleCancel()
     }
+    
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false)
+      }
+    }
+    
     document.addEventListener('keydown', handleKey)
-    return () => document.removeEventListener('keydown', handleKey)
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
   }, [])
 
   // ─── Field Updaters ──────────────────────────────────────────
-  // Nested state update helper — avoids repeating spread patterns
   function updateField(field, value) {
     setForm(prev => ({ ...prev, [field]: value }))
   }
@@ -73,9 +80,14 @@ export default function InvoiceForm({ invoice, editMode }) {
   function updateItem(index, field, value) {
     setForm(prev => {
       const items = [...prev.items]
+      // Use the raw string value (including '') for input field state
       items[index] = { ...items[index], [field]: value }
-      // Recalculate item total automatically
-      items[index].total = calcItemTotal(items[index].quantity, items[index].price)
+      
+      // Calculate total using fallback to 0 if the input is empty or invalid
+      const qty = parseFloat(items[index].quantity) || 0
+      const prc = parseFloat(items[index].price) || 0
+      items[index].total = calcItemTotal(qty, prc)
+      
       return { ...prev, items }
     })
   }
@@ -83,7 +95,7 @@ export default function InvoiceForm({ invoice, editMode }) {
   function addItem() {
     setForm(prev => ({
       ...prev,
-      items: [...prev.items, { name: '', quantity: 1, price: 0, total: 0 }],
+      items: [...prev.items, { name: '', quantity: '', price: '', total: 0 }],
     }))
   }
 
@@ -97,10 +109,20 @@ export default function InvoiceForm({ invoice, editMode }) {
   // ─── Submit Handlers ─────────────────────────────────────────
   function buildInvoice(status) {
     const paymentDue = calcPaymentDue(form.createdAt, form.paymentTerms)
-    const total      = calcInvoiceTotal(form.items)
+    
+    // Ensure empty strings in items are converted to 0 for the final object
+    const finalItems = form.items.map(item => ({
+      ...item,
+      quantity: parseFloat(item.quantity) || 0,
+      price: parseFloat(item.price) || 0,
+    }))
+    
+    const total = calcInvoiceTotal(finalItems)
+    
     return {
       ...form,
-      id:         editMode ? invoice.id : generateInvoiceId(),
+      items: finalItems,
+      id: editMode ? invoice.id : generateInvoiceId(),
       status,
       paymentDue,
       total,
@@ -133,6 +155,8 @@ export default function InvoiceForm({ invoice, editMode }) {
   const err = key => errors[key]
     ? <span style={{ color: 'var(--danger)', fontSize: '0.75rem' }}>{errors[key]}</span>
     : null
+
+  const selectedPaymentLabel = paymentOptions.find(o => o.value === form.paymentTerms)?.label || 'Select Terms'
 
   return (
     <>
@@ -204,6 +228,7 @@ export default function InvoiceForm({ invoice, editMode }) {
             Client's Email {err('clientEmail')}
           </label>
           <input id="client-email" type="email"
+            placeholder="e.g. email@example.com"
             className={`form-input${err('clientEmail') ? ' error' : ''}`}
             value={form.clientEmail}
             onChange={e => updateField('clientEmail', e.target.value)} />
@@ -249,17 +274,36 @@ export default function InvoiceForm({ invoice, editMode }) {
               disabled={editMode}
               onChange={e => updateField('createdAt', e.target.value)} />
           </div>
-          <div className="form-group">
-            <label className="form-label" htmlFor="payment-terms">Payment Terms</label>
-            <div className="form-select-wrapper">
-              <select id="payment-terms" className="form-input select"
-                value={form.paymentTerms}
-                onChange={e => updateField('paymentTerms', e.target.value)}>
-                <option value={1}>Net 1 Day</option>
-                <option value={7}>Net 7 Days</option>
-                <option value={14}>Net 14 Days</option>
-                <option value={30}>Net 30 Days</option>
-              </select>
+          
+          {/* Custom Dropdown for Payment Terms */}
+          <div className="form-group" ref={dropdownRef}>
+            <label className="form-label">Payment Terms</label>
+            <div className="custom-dropdown-container">
+              <button 
+                type="button" 
+                className="form-input form-select-wrapper" 
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                style={{ textAlign: 'left' }}
+              >
+                {selectedPaymentLabel}
+              </button>
+              
+              {dropdownOpen && (
+                <div className="custom-dropdown-menu">
+                  {paymentOptions.map(option => (
+                    <div 
+                      key={option.value}
+                      className="custom-dropdown-option"
+                      onClick={() => {
+                        updateField('paymentTerms', option.value)
+                        setDropdownOpen(false)
+                      }}
+                    >
+                      {option.label}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -269,6 +313,7 @@ export default function InvoiceForm({ invoice, editMode }) {
             Project Description {err('description')}
           </label>
           <input id="description"
+            placeholder="e.g. Graphic Design Service"
             className={`form-input${err('description') ? ' error' : ''}`}
             value={form.description}
             onChange={e => updateField('description', e.target.value)} />
@@ -296,25 +341,26 @@ export default function InvoiceForm({ invoice, editMode }) {
               </label>
               <input id={`item-name-${i}`}
                 className={`form-input${err(`item_${i}_name`) ? ' error' : ''}`}
-                placeholder="Item name"
                 value={item.name}
                 onChange={e => updateItem(i, 'name', e.target.value)}
                 aria-label={`Item ${i + 1} name`} />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
               <input
-                className={`form-input${err(`item_${i}_qty`) ? ' error' : ''}`}
+                className={`form-input qty-input${err(`item_${i}_qty`) ? ' error' : ''}`}
                 type="number" min="1"
+                placeholder="1"
                 value={item.quantity}
-                onChange={e => updateItem(i, 'quantity', parseFloat(e.target.value) || 0)}
+                onChange={e => updateItem(i, 'quantity', e.target.value)}
                 aria-label={`Item ${i + 1} quantity`} />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
               <input
                 className={`form-input${err(`item_${i}_price`) ? ' error' : ''}`}
                 type="number" min="0" step="0.01"
+                placeholder="0.00"
                 value={item.price}
-                onChange={e => updateItem(i, 'price', parseFloat(e.target.value) || 0)}
+                onChange={e => updateItem(i, 'price', e.target.value)}
                 aria-label={`Item ${i + 1} price`} />
             </div>
             <span className="item-total-display" aria-label={`Item ${i + 1} total`}>
@@ -344,20 +390,20 @@ export default function InvoiceForm({ invoice, editMode }) {
         </button>
 
         {/* ── Form Actions ─────────────────────────── */}
-        <div className="form-actions">
-          {editMode ? (
-            <>
-              <button className="btn btn-secondary" onClick={handleCancel}>Cancel</button>
-              <button className="btn btn-primary"   onClick={() => handleSave(false)}>Save Changes</button>
-            </>
-          ) : (
-            <>
-              <button className="btn btn-secondary" onClick={handleCancel}>Discard</button>
+        {editMode ? (
+          <div className="form-actions">
+            <button className="btn btn-secondary" onClick={handleCancel}>Cancel</button>
+            <button className="btn btn-primary"   onClick={() => handleSave(false)}>Save Changes</button>
+          </div>
+        ) : (
+          <div className="form-actions-split">
+            <button className="btn btn-secondary" onClick={handleCancel}>Discard</button>
+            <div className="form-actions-right">
               <button className="btn btn-draft"     onClick={() => handleSave(true)}>Save as Draft</button>
               <button className="btn btn-primary"   onClick={() => handleSave(false)}>Save &amp; Send</button>
-            </>
-          )}
-        </div>
+            </div>
+          </div>
+        )}
 
         {Object.keys(errors).length > 0 && (
           <p className="form-error-msg" role="alert">
