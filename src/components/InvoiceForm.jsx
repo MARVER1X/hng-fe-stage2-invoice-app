@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import CustomDatePicker from './CustomDatePicker.jsx'
 import { useApp, ACTIONS } from '../context/AppContext.jsx'
 import {
   generateInvoiceId,
@@ -268,11 +269,11 @@ export default function InvoiceForm({ invoice, editMode }) {
             <label className={`form-label${err('createdAt') ? ' error-label' : ''}`} htmlFor="invoice-date">
               Invoice Date
             </label>
-            <input id="invoice-date" type="date"
-              className={`form-input${err('createdAt') ? ' error' : ''}`}
+            <CustomDatePicker 
               value={form.createdAt}
+              onChange={val => updateField('createdAt', val)}
               disabled={editMode}
-              onChange={e => updateField('createdAt', e.target.value)} />
+            />
           </div>
           
           {/* Custom Dropdown for Payment Terms */}

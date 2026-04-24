@@ -41,7 +41,7 @@
   --status-draft-dot:  #373B53;
   --status-draft-text: #373B53;
 
-  --shadow: 0 10px 20px -5px rgba(72, 84, 159, 0.1);
+  --shadow: 0 10px 20px -5px rgba(72, 84, 159, 0.25);
 }
 
 [data-theme="dark"] {
@@ -1105,6 +1105,68 @@ ul, ol {
 .form-input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.5);
   cursor: pointer;
+}
+
+/* Custom DatePicker */
+.date-picker-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  z-index: 10;
+  padding: 24px;
+}
+
+.date-picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.date-picker-header button {
+  background: none;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  padding: 4px;
+}
+
+.date-picker-month {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+.date-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 16px 0;
+  text-align: center;
+}
+
+.date-picker-day {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  transition: color 0.15s;
+}
+
+.date-picker-day.disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.date-picker-day:not(.disabled):hover {
+  color: var(--primary);
+}
+
+.date-picker-day.selected {
+  color: var(--primary);
 }
 
 /* Items List */
