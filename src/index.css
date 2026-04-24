@@ -43,6 +43,8 @@
 
   --shadow: 0 10px 20px -5px rgba(72, 84, 159, 0.25);
   --items-total-bg: #373B53;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #DFE3FA;
 }
 
 [data-theme="dark"] {
@@ -73,6 +75,8 @@
 
   --shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.25);
   --items-total-bg: #0C0E16;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #252945;
 }
 
 /* ============================================================
@@ -102,6 +106,23 @@ button {
   border: none;
   outline: none;
   color: inherit;
+}
+
+/* ============================================================
+   Custom Scrollbar
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-label);
 }
 
 input, textarea, select {
@@ -1133,14 +1154,33 @@ ul, ol {
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 24px;
+}
+
+@media (min-width: 576px) {
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .form-row-3 {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 24px;
+}
+
+.form-row-3 > .form-group:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 576px) {
+  .form-row-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .form-row-3 > .form-group:nth-child(3) {
+    grid-column: auto;
+  }
 }
 
 /* Payment Terms select */
@@ -1271,10 +1311,7 @@ ul, ol {
 
 /* Items List */
 .items-list-header {
-  display: grid;
-  grid-template-columns: 1fr 48px 100px 100px 20px;
-  gap: 16px;
-  margin-bottom: 8px;
+  display: none;
 }
 
 .items-list-header span {
@@ -1284,18 +1321,51 @@ ul, ol {
 
 .item-row-form {
   display: grid;
-  grid-template-columns: 1fr 48px 100px 100px 20px;
-  gap: 16px;
-  margin-bottom: 16px;
+  grid-template-columns: 64px 1fr 1fr auto;
+  gap: 24px 16px;
+  margin-bottom: 48px;
   align-items: center;
 }
 
-@media (max-width: 575px) {
+.item-row-form > .form-group:nth-child(1) {
+  grid-column: 1 / -1;
+}
+
+.item-total-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-total-display {
+  padding-top: 16px;
+  font-weight: 700;
+  color: var(--text-label);
+}
+
+.mobile-label {
+  display: block;
+}
+
+@media (min-width: 576px) {
   .items-list-header {
-    display: none;
+    display: grid;
+    grid-template-columns: 1fr 48px 100px 100px 20px;
+    gap: 16px;
+    margin-bottom: 8px;
   }
   .item-row-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 48px 100px 100px 20px;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .item-row-form > .form-group:nth-child(1) {
+    grid-column: auto;
+  }
+  .mobile-label {
+    display: none;
+  }
+  .item-total-display {
+    padding-top: 0;
   }
 }
 

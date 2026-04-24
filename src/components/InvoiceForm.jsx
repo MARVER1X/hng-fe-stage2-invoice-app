@@ -336,9 +336,8 @@ export default function InvoiceForm({ invoice, editMode }) {
         {form.items.map((item, i) => (
           <div key={i} className="item-row-form" role="group" aria-label={`Item ${i + 1}`}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label" htmlFor={`item-name-${i}`}
-                style={{ display: i === 0 ? 'none' : 'none' }}>
-                Name
+              <label className="form-label mobile-label" htmlFor={`item-name-${i}`}>
+                Item Name
               </label>
               <input id={`item-name-${i}`}
                 className={`form-input${err(`item_${i}_name`) ? ' error' : ''}`}
@@ -347,6 +346,7 @@ export default function InvoiceForm({ invoice, editMode }) {
                 aria-label={`Item ${i + 1} name`} />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label mobile-label">Qty.</label>
               <input
                 className={`form-input qty-input${err(`item_${i}_qty`) ? ' error' : ''}`}
                 type="number" min="1"
@@ -356,6 +356,7 @@ export default function InvoiceForm({ invoice, editMode }) {
                 aria-label={`Item ${i + 1} quantity`} />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label mobile-label">Price</label>
               <input
                 className={`form-input${err(`item_${i}_price`) ? ' error' : ''}`}
                 type="number" min="0" step="0.01"
@@ -364,9 +365,12 @@ export default function InvoiceForm({ invoice, editMode }) {
                 onChange={e => updateItem(i, 'price', e.target.value)}
                 aria-label={`Item ${i + 1} price`} />
             </div>
-            <span className="item-total-display" aria-label={`Item ${i + 1} total`}>
-              {formatCurrency(item.total)}
-            </span>
+            <div className="item-total-container">
+              <label className="form-label mobile-label">Total</label>
+              <span className="item-total-display" aria-label={`Item ${i + 1} total`}>
+                {formatCurrency(item.total)}
+              </span>
+            </div>
             <button
               className="delete-item-btn"
               onClick={() => removeItem(i)}
