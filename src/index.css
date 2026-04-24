@@ -249,6 +249,8 @@ ul, ol {
   .sidebar-actions {
     flex-direction: column;
     gap: 0;
+    height: auto;
+    width: 100%;
   }
 }
 
