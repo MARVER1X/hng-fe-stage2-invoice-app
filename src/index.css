@@ -165,7 +165,7 @@ ul, ol {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 24px 0 0;
   height: 72px;
   width: 100%;
   position: sticky;
@@ -176,7 +176,7 @@ ul, ol {
 @media (min-width: 768px) {
   .sidebar {
     height: 80px;
-    padding: 0 32px;
+    padding: 0 32px 0 0;
   }
 }
 
@@ -242,6 +242,7 @@ ul, ol {
   display: flex;
   align-items: center;
   gap: 24px;
+  height: 100%;
 }
 
 @media (min-width: 1024px) {
@@ -278,7 +279,10 @@ ul, ol {
 }
 
 .sidebar-divider {
-  display: none;
+  display: block;
+  width: 1px;
+  height: 100%;
+  background-color: #494E6E;
 }
 
 @media (min-width: 1024px) {

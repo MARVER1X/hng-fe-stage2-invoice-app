@@ -28,9 +28,9 @@ export default function App() {
       <Sidebar />
 
       <main className="main-content">
-        {view === 'list' && <InvoiceList />}
+        {(view === 'list' || (view === 'form' && !state.editMode)) && <InvoiceList />}
 
-        {view === 'detail' && selectedInvoice && (
+        {((view === 'detail') || (view === 'form' && state.editMode)) && selectedInvoice && (
           <InvoiceDetail invoice={selectedInvoice} />
         )}
       </main>
