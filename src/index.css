@@ -59,12 +59,12 @@
   --text-label:    #888EB0;
   --text-muted:    #252945;
 
-  --btn-draft-bg:     #252945;
+  --btn-draft-bg:     #373B53;
   --btn-draft-color:  #888EB0;
   --btn-draft-hover:  #0C0E16;
-  --btn-cancel-bg:    #252945;
-  --btn-cancel-color: #888EB0;
-  --btn-cancel-hover: #1E2139;
+  --btn-cancel-bg:    #F9FAFE;
+  --btn-cancel-color: #7E88C3;
+  --btn-cancel-hover: #DFE3FA;
 
   --status-draft-bg:   rgba(223, 227, 250, 0.06);
   --status-draft-dot:  #DFE3FA;
@@ -929,13 +929,27 @@ ul, ol {
 .form-overlay {
   position: fixed;
   inset: 0;
+  top: 72px;
   background: var(--overlay);
   z-index: 200;
 }
 
+@media (min-width: 768px) {
+  .form-overlay {
+    top: 80px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .form-overlay {
+    top: 0;
+    left: 103px;
+  }
+}
+
 .form-panel {
   position: fixed;
-  top: 0;
+  top: 72px;
   left: 0;
   bottom: 0;
   width: 100%;
@@ -949,6 +963,7 @@ ul, ol {
 
 @media (min-width: 768px) {
   .form-panel {
+    top: 80px;
     padding: 56px 40px 32px;
     border-radius: 0 20px 20px 0;
     max-width: 720px;
@@ -957,6 +972,7 @@ ul, ol {
 
 @media (min-width: 1024px) {
   .form-panel {
+    top: 0;
     left: 103px; /* sidebar width */
   }
 }
