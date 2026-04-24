@@ -60,13 +60,12 @@ export default function InvoiceDetail({ invoice }) {
 
       {/* Status Header */}
       <div className="detail-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+        <div className="detail-status-container">
           <span className="detail-status-label">Status</span>
           <StatusBadge status={invoice.status} />
         </div>
         {/* Desktop action buttons */}
-        <div className="detail-actions" style={{ display: 'none' }}
-          ref={el => { if (el) el.style.display = window.innerWidth >= 768 ? 'flex' : 'none' }}>
+        <div className="detail-actions">
           {ActionButtons}
         </div>
       </div>
@@ -90,15 +89,18 @@ export default function InvoiceDetail({ invoice }) {
 
         {/* Meta */}
         <div className="detail-meta">
-          <div>
-            <p className="detail-meta-label">Invoice Date</p>
-            <p className="detail-meta-value">{formatDate(invoice.createdAt)}</p>
+          <div className="meta-dates">
+            <div style={{ marginBottom: '32px' }}>
+              <p className="detail-meta-label">Invoice Date</p>
+              <p className="detail-meta-value">{formatDate(invoice.createdAt)}</p>
+            </div>
+            <div>
+              <p className="detail-meta-label">Payment Due</p>
+              <p className="detail-meta-value">{formatDate(invoice.paymentDue)}</p>
+            </div>
           </div>
-          <div>
-            <p className="detail-meta-label">Payment Due</p>
-            <p className="detail-meta-value">{formatDate(invoice.paymentDue)}</p>
-          </div>
-          <div style={{ gridColumn: '1 / 2' }}>
+
+          <div className="meta-bill-to">
             <p className="detail-meta-label">Bill To</p>
             <p className="detail-meta-value" style={{ marginBottom: '8px' }}>
               {invoice.clientName}
@@ -110,8 +112,9 @@ export default function InvoiceDetail({ invoice }) {
               <p>{invoice.clientAddress?.country}</p>
             </div>
           </div>
-          <div>
-            <p className="detail-meta-label">Sent To</p>
+
+          <div className="meta-sent-to">
+            <p className="detail-meta-label">Sent to</p>
             <p className="detail-meta-value email">{invoice.clientEmail}</p>
           </div>
         </div>
@@ -139,7 +142,7 @@ export default function InvoiceDetail({ invoice }) {
         </div>
 
         <div className="items-total">
-          <span className="items-total-label">Amount Due</span>
+          <span className="items-total-label">Grand Total</span>
           <span className="items-total-amount">{formatCurrency(invoice.total)}</span>
         </div>
 
@@ -147,16 +150,6 @@ export default function InvoiceDetail({ invoice }) {
 
       {/* Mobile footer buttons */}
       <div className="detail-footer">
-        {ActionButtons}
-      </div>
-
-      {/* Desktop buttons — injected inline via JS approach */}
-      <div style={{
-        display: window.innerWidth >= 768 ? 'flex' : 'none',
-        justifyContent: 'flex-end',
-        gap: '8px',
-        marginTop: '16px'
-      }}>
         {ActionButtons}
       </div>
 
