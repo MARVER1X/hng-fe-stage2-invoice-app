@@ -1447,6 +1447,20 @@ ul, ol {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  padding-top: calc(72px + 24px);
+}
+
+@media (min-width: 768px) {
+  .modal-overlay {
+    padding-top: calc(80px + 24px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .modal-overlay {
+    padding-top: 24px;
+    padding-left: calc(103px + 24px);
+  }
 }
 
 .modal {
