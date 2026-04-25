@@ -6,7 +6,7 @@ A pixel-perfect, fully responsive full-stack Invoice Management Application buil
 
 ## 🔗 Live Demo
 
-[View Live on Vercel](https://your-vercel-demo-link-goes-here.vercel.app) *(Link to be updated after deployment)*
+[View Live on Vercel](https://hng-fe-stage2-invoice-app.vercel.app)
 
 ---
 
